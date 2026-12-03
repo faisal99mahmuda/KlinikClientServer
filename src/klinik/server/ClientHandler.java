@@ -4,6 +4,9 @@ import klinik.common.*;
 import klinik.model.*;
 import java.io.*;
 import java.net.*;
+import klinik.dao.DAOFactory;
+import klinik.dao.PasienDAO;
+import klinik.dao.ObatDAO;
 
 public class ClientHandler extends Thread {
 
@@ -41,10 +44,23 @@ public class ClientHandler extends Thread {
             return new Response(false, "Username / password salah", null);
         }
         if (req.action.equals("GET_PASIEN")) {
-            return new Response(true, "OK", Database.getPasien());
+            try {
+                PasienDAO dao = DAOFactory.getPasienDAO();
+                return new Response(true, "OK", dao.getAll());
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new Response(false, "Gagal ambil pasien: " + e.getMessage(), null);
+            }
         }
         if (req.action.equals("ADD_PASIEN")) {
-            return new Response(Database.tambahPasien((Pasien) req.data), "Pasien disimpan", "OK");
+            try {
+                PasienDAO dao = DAOFactory.getPasienDAO();
+                boolean ok = dao.insert((Pasien) req.data);
+                return new Response(ok, "Pasien disimpan", "OK");
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new Response(false, "Gagal simpan pasien: " + e.getMessage(), "OK");
+            }
         }
         if (req.action.equals("DELETE_ANTRIAN")) {
             return new Response(Database.hapusAntrian((Integer) req.data), "Antrian dihapus", "OK");
